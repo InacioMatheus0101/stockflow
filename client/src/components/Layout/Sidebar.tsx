@@ -11,6 +11,7 @@ import {
   MapPin,
   UserCog,
   ChevronRight,
+  PackagePlus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,11 @@ const NAV_ITEMS: NavItem[] = [
     label: "Periféricos",
     path: "/peripherals",
     icon: <Keyboard className="w-5 h-5" />,
+  },
+  {
+    label: "Cadastro em Lote",
+    path: "/assets/bulk-create",
+    icon: <PackagePlus className="w-5 h-5" />,
   },
   {
     label: "Colaboradores",

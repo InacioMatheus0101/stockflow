@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAsync } from "@/hooks/useAsync";
 import { usePagination } from "@/hooks/usePagination";
 import { MainLayout } from "@/components/Layout/MainLayout";
@@ -61,6 +61,18 @@ export default function UserList() {
     },
   ];
 
+  // Refetch ao voltar para a página (visibilitychange)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refetch();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
+
   return (
     <MainLayout>
       <div className="p-8">
@@ -96,7 +108,6 @@ export default function UserList() {
               columns={columns}
               data={usersData?.content || []}
               loading={loading}
-              onRowClick={(user) => setLocation(`/users/${user.id}`)}
               rowActions={(user) => (
                 <ActionButtons
                   actions={[

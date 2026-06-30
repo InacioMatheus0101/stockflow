@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAsync } from "@/hooks/useAsync";
 import { usePagination } from "@/hooks/usePagination";
 import { useAuth } from "@/hooks/useAuth";
@@ -58,6 +58,18 @@ export default function CategoryList() {
 
   const isAdmin = user?.roles.includes(UserRole.ADMIN);
 
+  // Refetch ao voltar para a página (visibilitychange)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refetch();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
+
   return (
     <MainLayout>
       <div className="p-8">
@@ -70,15 +82,13 @@ export default function CategoryList() {
                 Gerencie todas as categorias do seu inventário
               </p>
             </div>
-            {isAdmin && (
-              <Button
-                onClick={() => setLocation("/categories/new")}
-                className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                Nova Categoria
-              </Button>
-            )}
+            <Button
+              onClick={() => setLocation("/categories/new")}
+              className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+            >
+              <Plus className="w-5 h-5" />
+              Nova Categoria
+            </Button>
           </div>
 
           {/* Search */}
@@ -93,11 +103,8 @@ export default function CategoryList() {
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <DataTable
               columns={columns}
-              data={categoriesData?.content || []}
+              data={(categoriesData as any)?.content || (Array.isArray(categoriesData) ? categoriesData : [])}
               loading={loading}
-              onRowClick={(category) =>
-                setLocation(`/categories/${category.id}`)
-              }
               rowActions={(category) => (
                 <ActionButtons
                   actions={[
@@ -109,7 +116,6 @@ export default function CategoryList() {
                     ),
                     createDeleteAction(() => handleDelete(category.id)),
                   ].filter((action) => {
-                    // Only show delete for admins
                     if (action.label === "Deletar" && !isAdmin) {
                       return false;
                     }
@@ -118,18 +124,6 @@ export default function CategoryList() {
                 />
               )}
             />
-
-            {/* Pagination */}
-            {categoriesData && (
-              <Pagination
-                currentPage={page}
-                pageSize={size}
-                totalPages={categoriesData.totalPages}
-                totalElements={categoriesData.totalElements}
-                onPageChange={setPage}
-                onPageSizeChange={setSize}
-              />
-            )}
           </div>
         </div>
       </div>

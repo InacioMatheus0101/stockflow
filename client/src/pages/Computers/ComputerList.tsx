@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAsync } from "@/hooks/useAsync";
 import { usePagination } from "@/hooks/usePagination";
 import { MainLayout } from "@/components/Layout/MainLayout";
@@ -10,17 +10,15 @@ import {
   ActionButtons,
   createViewAction,
   createEditAction,
-  createDeleteAction,
 } from "@/components/Common/ActionButtons";
 import { StatusBadge } from "@/components/Common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { computerService } from "@/api/services/computer.service";
-import { Computer, AssetStatus } from "@/types";
+import { Computer } from "@/types";
 import { formatDate } from "@/lib/utils";
 import { ASSET_STATUS_LABELS } from "@/lib/constants";
 import { useLocation } from "wouter";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
 
 export default function ComputerList() {
   const [, setLocation] = useLocation();
@@ -43,16 +41,6 @@ export default function ComputerList() {
     true,
     [page, size, searchQuery, filters]
   );
-
-  const handleDelete = async (id: number) => {
-    try {
-      await computerService.delete(id);
-      toast.success("Computador deletado com sucesso!");
-      refetch();
-    } catch (error) {
-      toast.error("Erro ao deletar computador");
-    }
-  };
 
   const filterConfigs: FilterConfig[] = [
     {
@@ -102,6 +90,17 @@ export default function ComputerList() {
     },
   ];
 
+  // Refetch ao voltar para a página (visibilitychange)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
+
   return (
     <MainLayout>
       <div className="p-8">
@@ -147,13 +146,11 @@ export default function ComputerList() {
               columns={columns}
               data={computersData?.content || []}
               loading={loading}
-              onRowClick={(computer) => setLocation(`/computers/${computer.id}`)}
               rowActions={(computer) => (
                 <ActionButtons
                   actions={[
                     createViewAction(() => setLocation(`/computers/${computer.id}`)),
                     createEditAction(() => setLocation(`/computers/${computer.id}/edit`)),
-                    createDeleteAction(() => handleDelete(computer.id)),
                   ]}
                 />
               )}

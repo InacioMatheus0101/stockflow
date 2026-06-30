@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAsync } from "@/hooks/useAsync";
 import { usePagination } from "@/hooks/usePagination";
 import { MainLayout } from "@/components/Layout/MainLayout";
@@ -10,7 +10,6 @@ import {
   ActionButtons,
   createViewAction,
   createEditAction,
-  createDeleteAction,
 } from "@/components/Common/ActionButtons";
 import { StatusBadge } from "@/components/Common/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +19,6 @@ import { formatDate } from "@/lib/utils";
 import { ASSET_STATUS_LABELS } from "@/lib/constants";
 import { useLocation } from "wouter";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
 
 export default function PeripheralList() {
   const [, setLocation] = useLocation();
@@ -43,16 +41,6 @@ export default function PeripheralList() {
     true,
     [page, size, searchQuery, filters]
   );
-
-  const handleDelete = async (id: number) => {
-    try {
-      await peripheralService.delete(id);
-      toast.success("Periférico deletado com sucesso!");
-      refetch();
-    } catch (error) {
-      toast.error("Erro ao deletar periférico");
-    }
-  };
 
   const filterConfigs: FilterConfig[] = [
     {
@@ -99,6 +87,17 @@ export default function PeripheralList() {
     },
   ];
 
+  // Refetch ao voltar para a página (visibilitychange)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
+
   return (
     <MainLayout>
       <div className="p-8">
@@ -144,13 +143,11 @@ export default function PeripheralList() {
               columns={columns}
               data={peripheralsData?.content || []}
               loading={loading}
-              onRowClick={(peripheral) => setLocation(`/peripherals/${peripheral.id}`)}
               rowActions={(peripheral) => (
                 <ActionButtons
                   actions={[
                     createViewAction(() => setLocation(`/peripherals/${peripheral.id}`)),
                     createEditAction(() => setLocation(`/peripherals/${peripheral.id}/edit`)),
-                    createDeleteAction(() => handleDelete(peripheral.id)),
                   ]}
                 />
               )}

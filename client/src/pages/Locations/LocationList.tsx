@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAsync } from "@/hooks/useAsync";
 import { usePagination } from "@/hooks/usePagination";
 import { MainLayout } from "@/components/Layout/MainLayout";
@@ -69,6 +69,18 @@ export default function LocationList() {
     },
   ];
 
+  // Refetch ao voltar para a página (visibilitychange)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refetch();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
+
   return (
     <MainLayout>
       <div className="p-8">
@@ -102,11 +114,8 @@ export default function LocationList() {
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <DataTable
               columns={columns}
-              data={locationsData?.content || []}
+              data={(locationsData as any)?.content || (Array.isArray(locationsData) ? locationsData : [])}
               loading={loading}
-              onRowClick={(location) =>
-                setLocation(`/locations/${location.id}`)
-              }
               rowActions={(location) => (
                 <ActionButtons
                   actions={[
@@ -121,18 +130,6 @@ export default function LocationList() {
                 />
               )}
             />
-
-            {/* Pagination */}
-            {locationsData && (
-              <Pagination
-                currentPage={page}
-                pageSize={size}
-                totalPages={locationsData.totalPages}
-                totalElements={locationsData.totalElements}
-                onPageChange={setPage}
-                onPageSizeChange={setSize}
-              />
-            )}
           </div>
         </div>
       </div>

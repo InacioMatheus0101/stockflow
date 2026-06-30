@@ -68,8 +68,17 @@ export interface AssetSimple {
   type: AssetType;
 }
 
+// ✅ CORRIGIDO: Adicionado para retorno de endpoints de alocação
+export interface AssetSimpleResponseDTO {
+  id: number;
+  assetTag: string;
+  status: AssetStatus;
+  name: string;
+}
+
 // Main Entity Types
 export interface Computer {
+  nameComputer: string;
   id: number;
   patrimonio: string;
   hostname: string;
@@ -216,12 +225,13 @@ export interface AssetHistory {
 }
 
 // Pagination
+// ✅ CORRIGIDO: Campos renomeados para corresponder ao Spring Data Page
 export interface Pagination<T> {
   content: T[];
   totalElements: number;
   totalPages: number;
-  currentPageNumber: number;
-  pageSize: number;
+  number: number;        // Página atual (era currentPageNumber)
+  size: number;          // Tamanho da página (era pageSize)
 }
 
 // API Error
@@ -339,7 +349,7 @@ export interface UserCreateDTO {
 export interface UserUpdateDTO extends Partial<UserCreateDTO> {}
 
 export interface SwapComponentRequestDTO {
-  componentToRemoveId: number;
+  componentToUninstallId: number;
   componentToInstallId: number;
 }
 

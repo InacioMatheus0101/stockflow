@@ -18,7 +18,7 @@ export const useAsync = <T,>(
   });
 
   const execute = async () => {
-    setState({ data: null, loading: true, error: null });
+    setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
       const response = await asyncFunction();
       setState({ data: response, loading: false, error: null });

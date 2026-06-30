@@ -26,4 +26,7 @@ export const componentService = {
     apiClient.put<Component>(`/components/${id}`, data),
 
   delete: (id: number) => apiClient.delete(`/components/${id}`),
+
+  installInComputer: (componentId: number, computerId: number) =>
+    apiClient.patch<Component>(`/components/${componentId}/install/${computerId}`),
 };

@@ -24,29 +24,29 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiError>) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config as any;
 
     // Handle 401 - Token expired, try refresh
-    if (error.response?.status === 401 && originalRequest) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+      originalRequest._retry = true;
+
       try {
         const refreshToken = localStorage.getItem("refreshToken");
         if (!refreshToken) {
           throw new Error("No refresh token");
         }
 
-        const response = await axios.post<{ accessToken: string; refreshToken: string }>(
-          `${API_URL}/auth/refresh`,
+        const response = await apiClient.post<{ accessToken: string; refreshToken: string }>(
+          "/auth/refresh",
           { refreshToken }
         );
 
         localStorage.setItem("accessToken", response.data.accessToken);
         localStorage.setItem("refreshToken", response.data.refreshToken);
 
-        // Retry original request with new token
         originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
         return apiClient(originalRequest);
       } catch {
-        // Refresh failed, redirect to login
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
         window.location.href = "/login";
@@ -54,12 +54,10 @@ apiClient.interceptors.response.use(
       }
     }
 
-    // Handle 403 - Forbidden
     if (error.response?.status === 403) {
       return Promise.reject(error);
     }
 
-    // Handle other errors
     return Promise.reject(error);
   }
 );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAsync } from "@/hooks/useAsync";
 import { usePagination } from "@/hooks/usePagination";
 import { MainLayout } from "@/components/Layout/MainLayout";
@@ -68,6 +68,18 @@ export default function CollaboratorList() {
     },
   ];
 
+  // Refetch ao voltar para a página (visibilitychange)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refetch();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
+
   return (
     <MainLayout>
       <div className="p-8">
@@ -101,11 +113,8 @@ export default function CollaboratorList() {
           <div className="bg-white rounded-lg shadow overflow-hidden">
             <DataTable
               columns={columns}
-              data={collaboratorsData?.content || []}
+              data={(collaboratorsData as any)?.content || (Array.isArray(collaboratorsData) ? collaboratorsData : [])}
               loading={loading}
-              onRowClick={(collaborator) =>
-                setLocation(`/collaborators/${collaborator.id}`)
-              }
               rowActions={(collaborator) => (
                 <ActionButtons
                   actions={[
@@ -120,18 +129,6 @@ export default function CollaboratorList() {
                 />
               )}
             />
-
-            {/* Pagination */}
-            {collaboratorsData && (
-              <Pagination
-                currentPage={page}
-                pageSize={size}
-                totalPages={collaboratorsData.totalPages}
-                totalElements={collaboratorsData.totalElements}
-                onPageChange={setPage}
-                onPageSizeChange={setSize}
-              />
-            )}
           </div>
         </div>
       </div>
